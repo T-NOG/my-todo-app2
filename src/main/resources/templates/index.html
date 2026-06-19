@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>機能強化版 Todo App</title>
+    <style>
+        .todo-item { margin-bottom: 15px; padding: 10px; border-bottom: 1px solid #ccc; }
+        .meta-info { color: #555; font-size: 0.9em; margin-left: 10px; }
+        .lead-time { color: green; font-weight: bold; margin-left: 10px; }
+        .inline-form { display: inline; margin-left: 10px; }
+    </style>
+</head>
+<body>
+    <h1>Todo リスト（機能強化版）</h1>
+
+    <form th:action="@{/add}" th:object="${newTodo}" method="post">
+        <input type="text" th:field="*{title}" placeholder="新しいタスクを入力" required />
+        <button type="submit">追加</button>
+    </form>
+
+    <hr/>
+
+    <div>
+        <div th:each="todo : ${todos}" class="todo-item">
+            <span th:text="${todo.title}" style="font-weight: bold;">タスク名</span>
+            
+            <span class="meta-info" th:text="'[登録日: ' + ${#temporals.format(todo.createdAt, 'yyyy/MM/dd HH:mm')} + ']'"></span>
+
+            <span th:if="${todo.dueDate == null}">
+                <form th:action="@{/set-duedate/{id}(id=${todo.id})}" method="post" class="inline-form">
+                    <input type="date" name="dueDate" required />
+                    <button type="submit">完了予定</button>
+                </form>
+            </span>
+
+            <span th:if="${todo.dueDate != null && todo.completedAt == null}">
+                <span class="meta-info" th:text="'[完了予定日: ' + ${todo.dueDate} + ']'"></span>
+                
+                <form th:action="@{/complete/{id}(id=${todo.id})}" method="post" class="inline-form">
+                    <input type="date" name="completedAt" required />
+                    <button type="submit">完了</button>
+                </form>
+            </span>
+
+            <span th:if="${todo.completedAt != null}">
+                <span class="meta-info" th:text="'[完了予定日: ' + ${todo.dueDate} + ']'"></span>
+                <span class="meta-info" th:text="'[完了日: ' + ${todo.completedAt} + ']'"></span>
+                <span class="lead-time" th:text="'（経過時間: ' + ${todo.leadTime} + '）'"></span>
+            </span>
+
+            <form th:action="@{/delete/{id}(id=${todo.id})}" method="post" class="inline-form" style="float: right;">
+                <button type="submit" style="color: red;">削除</button>
+            </form>
+            <div style="clear: both;"></div>
+        </div>
+    </div>
+</body>
+</html>

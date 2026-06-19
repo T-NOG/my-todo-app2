@@ -1,0 +1,16 @@
+server:
+  port: 8083
+
+spring:
+  application:
+    name: demo
+  datasource:
+    url: jdbc:sqlite:todo.db
+    driver-class-name: org.sqlite.JDBC
+  jpa:
+    # 💡 コミュニティ版のこのクラスを指定します。これで100%合致コードになります。
+    database-platform: org.hibernate.community.dialect.SQLiteDialect
+    hibernate:
+      # 💡 none から update に変更します（テーブルがなければ自動作成する指示）
+      ddl-auto: update
+    show-sql: true
